@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Marzipano from 'marzipano';
-import { FACE_SIZE, LEVELS, PANOS } from './panos';
+import { FACE_SIZE, HEIGHTS, LEVELS, PANOS, POINTS } from './panos';
 
 const DEG = Math.PI / 180;
 
@@ -17,6 +17,21 @@ function createScene(viewer, pano) {
     ),
     pinFirstLevel: true,
   });
+}
+
+function OptionButton({ selected, onClick, children }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`cursor-pointer whitespace-nowrap rounded-xl px-5 py-3 text-base font-semibold transition-colors md:px-7 md:text-lg ${
+        selected ? 'bg-white text-black' : 'text-white hover:bg-white/15'
+      }`}
+    >
+      {children}
+    </button>
+  );
 }
 
 export default function App() {
@@ -44,7 +59,10 @@ export default function App() {
     };
   }, []);
 
-  const selectPano = (index) => {
+  const current = PANOS[active];
+
+  const selectPano = (meters, point) => {
+    const index = PANOS.findIndex((pano) => pano.meters === meters && pano.point === point);
     if (index === active) return;
     // Keep looking in the same direction so the heights are easy to compare.
     const from = scenesRef.current[active].view();
@@ -67,21 +85,31 @@ export default function App() {
 
       <nav
         aria-label="Select height"
-        className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-1 rounded-2xl border border-white/15 bg-black/60 p-1.5 backdrop-blur-md md:bottom-auto md:left-auto md:right-8 md:top-1/2 md:translate-x-0 md:-translate-y-1/2 md:flex-col"
+        className="absolute right-4 top-1/2 -translate-y-1/2 flex-col z-10 flex gap-1 rounded-2xl border border-white/15 bg-black/60 p-1.5 backdrop-blur-md md:right-8"
       >
-        {PANOS.map((pano, index) => (
-          <button
-            key={pano.id}
-            type="button"
-            onClick={() => selectPano(index)}
-            aria-pressed={index === active}
-            className={`w-20 cursor-pointer rounded-xl px-2 py-2.5 text-center transition-colors md:w-28 ${
-              index === active ? 'bg-white text-black' : 'text-white hover:bg-white/15'
-            }`}
+        {HEIGHTS.map((meters) => (
+          <OptionButton
+            key={meters}
+            selected={meters === current.meters}
+            onClick={() => selectPano(meters, current.point)}
           >
-            <span className="block text-base font-semibold md:text-lg">{pano.meters}m</span>
-            <span className="block text-xs opacity-70">{pano.point}</span>
-          </button>
+            {meters}m
+          </OptionButton>
+        ))}
+      </nav>
+
+      <nav
+        aria-label="Select point"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex gap-1 rounded-2xl border border-white/15 bg-black/60 p-1.5 backdrop-blur-md md:bottom-8"
+      >
+        {POINTS.map((point) => (
+          <OptionButton
+            key={point}
+            selected={point === current.point}
+            onClick={() => selectPano(current.meters, point)}
+          >
+            Point {point}
+          </OptionButton>
         ))}
       </nav>
     </main>
