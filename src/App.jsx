@@ -80,7 +80,7 @@ export default function App() {
             }`}
           >
             <span className="block text-base font-semibold md:text-lg">{pano.meters}m</span>
-            <span className="block text-xs opacity-70">{pano.spot}</span>
+            <span className="block text-xs opacity-70">{pano.point}</span>
           </button>
         ))}
       </nav>
